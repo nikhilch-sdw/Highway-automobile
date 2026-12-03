@@ -9,7 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const navLinks = document.getElementById("navLinks");
 
   if (navToggle && navLinks) {
-    navToggle.addEventListener("click", () => {
+    navToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
       const isOpen = navLinks.classList.toggle("is-open");
       navToggle.setAttribute("aria-expanded", String(isOpen));
     });
@@ -20,6 +21,33 @@ document.addEventListener("DOMContentLoaded", () => {
         navToggle.setAttribute("aria-expanded", "false");
       });
     });
+
+    document.addEventListener("click", (e) => {
+      if (navLinks.classList.contains("is-open") && !navLinks.contains(e.target) && !navToggle.contains(e.target)) {
+        navLinks.classList.remove("is-open");
+        navToggle.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  function addSwipeSupport(el, onLeft, onRight) {
+    if (!el) return;
+    let startX = 0;
+    let startY = 0;
+    el.addEventListener("touchstart", (e) => {
+      if (!e.touches.length) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener("touchend", (e) => {
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) onLeft();
+        else onRight();
+      }
+    }, { passive: true });
   }
 
   // 2. Hero Banner Slider (3 Slides)
@@ -85,6 +113,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (heroSection) {
     heroSection.addEventListener("mouseenter", stopHeroAutoplay);
     heroSection.addEventListener("mouseleave", startHeroAutoplay);
+    addSwipeSupport(
+      heroSection,
+      () => { showHeroSlide(heroIndex + 1); startHeroAutoplay(); },
+      () => { showHeroSlide(heroIndex - 1); startHeroAutoplay(); }
+    );
   }
 
   startHeroAutoplay();
@@ -100,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let testimonialTimer = null;
 
   function getTestimonialVisibleCount() {
-    return window.innerWidth <= 640 ? 1 : 2;
+    return window.innerWidth <= 768 ? 1 : 2;
   }
 
   function getTestimonialTotalPages() {
@@ -167,6 +200,12 @@ document.addEventListener("DOMContentLoaded", () => {
       startTestimonialAutoplay();
     });
   }
+
+  addSwipeSupport(
+    testimonialViewport,
+    () => { showTestimonial(testimonialIndex + 1); startTestimonialAutoplay(); },
+    () => { showTestimonial(testimonialIndex - 1); startTestimonialAutoplay(); }
+  );
 
   window.addEventListener("resize", () => {
     renderTestimonialDots();
