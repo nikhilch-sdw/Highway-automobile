@@ -89,23 +89,55 @@ document.addEventListener("DOMContentLoaded", () => {
 
   startHeroAutoplay();
 
-  // 3. Testimonial Slider
+  // 3. Testimonial Slider (2 cards in a row on desktop, 1 on mobile)
+  const testimonialViewport = document.querySelector(".testimonial-viewport");
   const testimonialTrack = document.getElementById("testimonialTrack");
   const testimonialSlides = Array.from(document.querySelectorAll(".testimonial-slide"));
-  const testimonialDots = Array.from(document.querySelectorAll(".testimonial-dot"));
+  const testimonialDotsWrap = document.getElementById("testimonialDots");
   const testimonialPrev = document.getElementById("testimonialPrev");
   const testimonialNext = document.getElementById("testimonialNext");
   let testimonialIndex = 0;
   let testimonialTimer = null;
 
-  function showTestimonial(index) {
-    if (!testimonialTrack || !testimonialSlides.length) return;
-    testimonialIndex = (index + testimonialSlides.length) % testimonialSlides.length;
-    testimonialTrack.style.transform = `translateX(-${testimonialIndex * 100}%)`;
+  function getTestimonialVisibleCount() {
+    return window.innerWidth <= 640 ? 1 : 2;
+  }
 
-    testimonialDots.forEach((dot, i) => {
-      dot.classList.toggle("is-active", i === testimonialIndex);
-    });
+  function getTestimonialTotalPages() {
+    return Math.max(1, Math.ceil(testimonialSlides.length / getTestimonialVisibleCount()));
+  }
+
+  function renderTestimonialDots() {
+    if (!testimonialDotsWrap) return;
+    const totalPages = getTestimonialTotalPages();
+    testimonialDotsWrap.innerHTML = "";
+    for (let i = 0; i < totalPages; i += 1) {
+      const btn = document.createElement("button");
+      btn.className = "testimonial-dot" + (i === testimonialIndex ? " is-active" : "");
+      btn.dataset.index = String(i);
+      btn.setAttribute("aria-label", `Show review group ${i + 1}`);
+      btn.addEventListener("click", () => {
+        showTestimonial(i);
+        startTestimonialAutoplay();
+      });
+      testimonialDotsWrap.appendChild(btn);
+    }
+  }
+
+  function showTestimonial(index) {
+    if (!testimonialTrack || !testimonialViewport || !testimonialSlides.length) return;
+    const totalPages = getTestimonialTotalPages();
+    testimonialIndex = ((index % totalPages) + totalPages) % totalPages;
+
+    const gap = parseFloat(getComputedStyle(testimonialTrack).gap) || 0;
+    const offset = testimonialIndex * (testimonialViewport.clientWidth + gap);
+    testimonialTrack.style.transform = `translateX(-${offset}px)`;
+
+    if (testimonialDotsWrap) {
+      Array.from(testimonialDotsWrap.children).forEach((dot, i) => {
+        dot.classList.toggle("is-active", i === testimonialIndex);
+      });
+    }
   }
 
   function startTestimonialAutoplay() {
@@ -136,13 +168,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  testimonialDots.forEach((dot) => {
-    dot.addEventListener("click", () => {
-      showTestimonial(Number(dot.dataset.index));
-      startTestimonialAutoplay();
-    });
+  window.addEventListener("resize", () => {
+    renderTestimonialDots();
+    showTestimonial(testimonialIndex);
   });
 
+  renderTestimonialDots();
+  showTestimonial(0);
   startTestimonialAutoplay();
 
   // 4. FAQ Accordion
@@ -172,19 +204,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const galleryCards = Array.from(document.querySelectorAll(".gallery-card"));
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightboxImg");
-  const lightboxCaption = document.getElementById("lightboxCaption");
   const lightboxClose = document.getElementById("lightboxClose");
 
   function openLightbox(card) {
     const img = card.querySelector("img");
-    const cap = card.querySelector(".gallery-caption");
     if (!img || !lightbox || !lightboxImg) return;
 
     lightboxImg.src = img.src;
     lightboxImg.alt = img.alt;
-    if (lightboxCaption) {
-      lightboxCaption.textContent = cap ? cap.textContent : img.alt;
-    }
     lightbox.classList.add("is-open");
   }
 
