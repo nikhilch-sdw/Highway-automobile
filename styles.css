@@ -174,19 +174,13 @@ button {
   flex-shrink: 0;
 }
 
-.brand-mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-  font-family: "Outfit", sans-serif;
-  font-weight: 800;
-  font-size: 1.15rem;
-  letter-spacing: -0.04em;
-  box-shadow: 0 6px 16px rgba(217, 27, 35, 0.25);
+.brand-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(16, 18, 22, 0.14);
 }
 
 .brand-text {
@@ -305,7 +299,10 @@ button {
 .hero-slider {
   position: relative;
   width: 100%;
-  height: clamp(500px, 78vh, 720px);
+  height: calc(100vh - var(--nav-height));
+  height: calc(100svh - var(--nav-height));
+  min-height: 540px;
+  max-height: 900px;
   overflow: hidden;
   background-color: var(--bg-dark);
 }
