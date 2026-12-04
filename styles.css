@@ -359,16 +359,19 @@ button {
   transform: scale(1);
 }
 
-/* Subtle left-side scrim so photo shines through cleanly */
+/* Editorial directional scrim: deep left contrast for text, vivid showroom on the right */
 .hero-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(10, 12, 16, 0.52) 0%,
-    rgba(10, 12, 16, 0.24) 48%,
-    rgba(10, 12, 16, 0.06) 100%
-  );
+  background:
+    linear-gradient(to top, rgba(10, 12, 18, 0.55) 0%, transparent 24%),
+    linear-gradient(
+      102deg,
+      rgba(10, 12, 18, 0.86) 0%,
+      rgba(10, 12, 18, 0.64) 38%,
+      rgba(10, 12, 18, 0.22) 70%,
+      rgba(10, 12, 18, 0.08) 100%
+    );
   z-index: 1;
 }
 
@@ -378,59 +381,86 @@ button {
   height: 100%;
   display: flex;
   align-items: center;
+  padding-bottom: 44px;
+  padding-left: 96px;
+  padding-right: 96px;
 }
 
-/* Low-transparency text background overlay on the left side */
 .hero-text-box {
-  max-width: 540px;
-  padding: 32px 34px;
-  border-radius: var(--radius-lg);
-  background: rgba(14, 17, 22, 0.36);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  max-width: 720px;
   color: #ffffff;
 }
 
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(217, 27, 35, 0.88);
-  color: #ffffff;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 16px;
+@keyframes heroTextIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-slide.is-active .hero-text-box {
+  animation: heroTextIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-accent-line {
+  width: 52px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--accent);
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(217, 27, 35, 0.55);
 }
 
 .hero-title {
-  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-size: clamp(2.45rem, 4.5vw, 3.75rem);
   font-weight: 800;
+  letter-spacing: -0.025em;
   color: #ffffff;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   line-height: 1.08;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+.hero-highlight {
+  color: #ff4750;
 }
 
 .hero-desc {
-  font-size: 1.03rem;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.08rem;
+  line-height: 1.6;
+  max-width: 540px;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
+.hero-btn {
+  margin-top: 26px;
+  padding: 14px 30px;
+  font-size: 0.98rem;
+  letter-spacing: 0.01em;
+}
+
+.hero-btn svg {
+  transition: transform var(--transition);
+}
+
+.hero-btn:hover svg {
+  transform: translateX(4px);
+}
+
 .hero-controls {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 28px;
+  bottom: 26px;
   z-index: 10;
   pointer-events: none;
 }
@@ -438,7 +468,7 @@ button {
 .hero-controls-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   pointer-events: auto;
 }
 
@@ -461,23 +491,29 @@ button {
   background: var(--accent);
 }
 
-.hero-arrows {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .slider-arrow {
-  width: 44px;
-  height: 44px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: rgba(16, 18, 22, 0.55);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(12, 15, 22, 0.44);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   color: #ffffff;
   display: grid;
   place-items: center;
   transition: all var(--transition);
+}
+
+.slider-arrow--prev {
+  left: 20px;
+}
+
+.slider-arrow--next {
+  right: 20px;
 }
 
 .slider-arrow:hover {
@@ -1100,7 +1136,7 @@ button {
 
 @media (max-width: 1024px) {
   .hero-bg {
-    object-position: 78% center;
+    object-position: center;
   }
 
   .why-grid {
@@ -1226,63 +1262,83 @@ button {
     font-size: 1.65rem;
   }
 
-  /* Mobile Hero: show full bike in upper frame, text box cleanly below */
+  /* Mobile Hero: 1000x800 proportion so full showroom photo, text, button, and arrows fit cleanly */
   .hero-slider {
-    height: 560px;
-    min-height: 520px;
+    height: auto;
+    aspect-ratio: 1000 / 800;
+    min-height: 380px;
+    max-height: 480px;
   }
 
   .hero-bg {
-    height: 58%;
-    bottom: auto;
-    object-position: 86% center;
+    height: 100%;
+    object-position: center;
   }
 
   .hero-scrim {
     background: linear-gradient(
       180deg,
-      rgba(10, 12, 16, 0.08) 0%,
-      rgba(10, 12, 16, 0.25) 45%,
-      rgba(13, 15, 20, 0.95) 62%,
-      rgba(13, 15, 20, 1) 100%
+      rgba(10, 12, 18, 0.34) 0%,
+      rgba(10, 12, 18, 0.56) 45%,
+      rgba(10, 12, 18, 0.84) 85%,
+      rgba(10, 12, 18, 0.92) 100%
     );
   }
 
   .hero-content-wrap {
     align-items: flex-end;
-    padding-bottom: 72px;
+    padding-top: 20px;
+    padding-left: 18px;
+    padding-right: 18px;
+    padding-bottom: 62px;
   }
 
   .hero-text-box {
     max-width: 100%;
     width: 100%;
-    padding: 18px 20px;
-    background: rgba(20, 24, 32, 0.72);
-    border-radius: var(--radius-md);
   }
 
-  .hero-badge {
+  .hero-accent-line {
+    width: 36px;
+    height: 3px;
     margin-bottom: 10px;
-    font-size: 0.68rem;
   }
 
   .hero-title {
-    font-size: 1.58rem;
+    font-size: 1.38rem;
+    line-height: 1.14;
     margin-bottom: 8px;
   }
 
   .hero-desc {
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: 0.86rem;
+    line-height: 1.42;
+  }
+
+  .hero-btn {
+    margin-top: 14px;
+    padding: 10px 20px;
+    font-size: 0.86rem;
   }
 
   .hero-controls {
-    bottom: 16px;
+    bottom: 27px;
   }
 
   .slider-arrow {
-    width: 38px;
-    height: 38px;
+    top: auto;
+    bottom: 12px;
+    transform: none;
+    width: 34px;
+    height: 34px;
+  }
+
+  .slider-arrow--prev {
+    left: 18px;
+  }
+
+  .slider-arrow--next {
+    right: 18px;
   }
 
   .products-grid,
